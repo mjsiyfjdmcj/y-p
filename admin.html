@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কুইজ অ্যাডমিন প্যানেল</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #00b894;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00b894;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stat-label {
+            color: #2d3436;
+            margin-top: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .results-section {
+            padding: 30px;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 15px 12px;
+            text-align: center;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .results-table th {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .pass {
+            color: #00b894;
+            font-weight: bold;
+            background: #d1f2eb;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .fail {
+            color: #e74c3c;
+            font-weight: bold;
+            background: #fadbd8;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .results-table tbody tr:hover {
+            background: #f1f9f7;
+            transform: scale(1.02);
+            transition: all 0.3s ease;
+        }
+        
+        .no-data {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 কুইজ অ্যাডমিন প্যানেল 📊</h1>
+            <p>সকল পরীক্ষার্থীর ফলাফল এবং পরিসংখ্যান</p>
+            <div style="margin-top: 15px; font-size: 0.9rem; opacity: 0.8;">
+                🔄 রিয়েল-টাইম আপডেট চালু | শেষ আপডেট: <span id="last-update">লোড হচ্ছে...</span>
+            </div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-attempts">0</div>
+                <div class="stat-label">📈 মোট অংশগ্রহণকারী</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="passed-count">0</div>
+                <div class="stat-label">✅ পাস করেছে</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="failed-count">0</div>
+                <div class="stat-label">❌ ফেল করেছে</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pass-rate">0%</div>
+                <div class="stat-label">🏆 পাসের হার</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="average-score">0</div>
+                <div class="stat-label">📊 গড় স্কোর</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="highest-score">0</div>
+                <div class="stat-label">🎆 সর্বোচ্চ স্কোর</div>
+            </div>
+        </div>
+        
+        <div class="results-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h2>📄 সকল ফলাফল</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="exportData()" style="background: #00b894; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                        📥 ডেটা এক্সপোর্ট
+                    </button>
+                    <button onclick="clearAllData()" style="background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                        🗑️ সব ডেটা মুছে ফেলুন
+                    </button>
+                </div>
+            </div>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>👤 নাম</th>
+                        <th>🏫 স্কুল</th>
+                        <th>🎂 বয়স</th>
+                        <th>📖 শ্রেণী</th>
+                        <th>👨‍🏫 প্রধান শিক্ষক</th>
+                        <th>📚 বিষয়</th>
+                        <th>🎯 স্কোর</th>
+                        <th>🏅 ফলাফল</th>
+                        <th>⏰ সময়</th>
+                    </tr>
+                </thead>
+                <tbody id="results-tbody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="data-persistence.js"></script>
+    <script>
+        function loadStatistics() {
+            const stats = window.quizDataManager.getStats();
+            
+            document.getElementById('total-attempts').textContent = stats.total;
+            document.getElementById('passed-count').textContent = stats.passed;
+            document.getElementById('failed-count').textContent = stats.failed;
+            document.getElementById('pass-rate').textContent = stats.passRate + '%';
+            document.getElementById('average-score').textContent = stats.avgScore;
+            document.getElementById('highest-score').textContent = stats.maxScore;
+            
+            document.getElementById('last-update').textContent = new Date().toLocaleTimeString('bn-BD');
+        }
+        
+        function loadResults() {
+            const results = window.quizDataManager.getResults();
+            const tbody = document.getElementById('results-tbody');
+            tbody.innerHTML = '';
+            
+            if (results.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="9" class="no-data">এখনো কোনো কুইজ সম্পন্ন হয়নি</td>';
+                tbody.appendChild(row);
+                return;
+            }
+            
+            results.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            results.forEach((result, index) => {
+                const row = document.createElement('tr');
+                const topicNames = {
+                    bangladesh: 'বাংলাদেশ',
+                    science: 'বিজ্ঞান',
+                    history: 'ইতিহাস',
+                    geography: 'ভূগোল',
+                    literature: 'সাহিত্য',
+                    sports: 'খেলাধুলা',
+                    technology: 'প্রযুক্তি',
+                    general: 'সাধারণ জ্ঞান'
+                };
+                
+                row.innerHTML = `
+                    <td>${result.name || 'পরীক্ষার্থী #' + (index + 1)}</td>
+                    <td>${result.school || 'N/A'}</td>
+                    <td>${result.age || 'N/A'} বছর</td>
+                    <td>${result.class || 'N/A'}</td>
+                    <td>${result.principal || 'N/A'}</td>
+                    <td>${topicNames[result.topic] || 'অজানা'}</td>
+                    <td>${result.score}/৩০</td>
+                    <td class="${result.passed ? 'pass' : 'fail'}">
+                        ${result.passed ? 'পাস ✅' : 'ফেল ❌'}
+                    </td>
+                    <td>${new Date(result.timestamp).toLocaleString('bn-BD')}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function clearAllData() {
+            if (confirm('আপনি কি সত্যিই সব ডেটা মুছে ফেলতে চান?')) {
+                window.quizDataManager.clearAll();
+                loadStatistics();
+                loadResults();
+            }
+        }
+        
+        function exportData() {
+            window.quizDataManager.exportData();
+        }
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            loadStatistics();
+            loadResults();
+        }, 30000);
+        
+        // Listen for data updates
+        window.addEventListener('quizDataUpdated', () => {
+            loadStatistics();
+            loadResults();
+        });
+        
+        // Listen for localStorage changes from other tabs
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'quizResults') {
+                loadStatistics();
+                loadResults();
+            }
+        });
+        
+        // Initial load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStatistics();
+            loadResults();
+        });
+    </script>
+</body>
+</html>
